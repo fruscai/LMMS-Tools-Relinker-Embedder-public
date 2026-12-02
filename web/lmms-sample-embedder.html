@@ -1,0 +1,1110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>LMMS Sample Embedder</title>
+<style>
+:root{
+  --ok-dim:#24361f;--accent-dim:#2f4256;--bg:#1e2024;--panel:#26292e;--panel-2:#2d3137;--raised:#363a41;--border:#41464e;--border-soft:#343941;--text:#d8dce1;--text-dim:#9aa1aa;--text-faint:#6b737d;--accent:#8351d4;--accent-2:#a884e8;--ok:#3ecb52;--warn:#e0a33e;--bad:#d9534f;--bad-dim:#3a2626;--radius:14px;--radius-sm:9px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.shell{max-width:960px;margin:0 auto;padding:26px 30px 56px}
+
+.app-header{display:flex;align-items:center;justify-content:space-between;gap:18px;
+  padding-bottom:20px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:14px}
+.brand-mark{width:42px;height:42px;border-radius:12px;
+  background:linear-gradient(145deg,#7346c0,#3b2560);border:1px solid #8351d4;
+  display:grid;place-items:center;box-shadow:0 6px 18px rgba(131,81,212,.3);flex:none}
+.chip3{width:20px;height:15px;border:2.5px solid #e8ddf7;border-radius:3px;position:relative}
+.chip3::before,.chip3::after{content:"";position:absolute;top:3px;bottom:3px;width:2.5px;
+  background:#e8ddf7}
+.chip3::before{left:-5px}.chip3::after{right:-5px}
+.brand-text h1{margin:0;font-size:19px;font-weight:650;letter-spacing:-.2px}
+.brand-text p{margin:2px 0 0;color:var(--text-dim);font-size:13px}
+.privacy-pill{display:flex;align-items:center;gap:8px;padding:6px 13px;border-radius:999px;
+  background:rgba(62,203,82,.09);border:1px solid rgba(62,203,82,.28);
+  color:#8fdc9a;font-size:12.5px;white-space:nowrap}
+.privacy-pill .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);
+  box-shadow:0 0 8px var(--ok)}
+
+.collision-box{margin:0 0 16px;padding:13px 15px;border-radius:var(--radius-sm);
+  border:1px solid var(--bad);border-left:3px solid var(--bad);background:var(--bad-dim);
+  color:var(--text-dim);font-size:12.5px;line-height:1.6}
+.collision-box strong{display:block;color:var(--text);font-size:13.5px;margin-bottom:4px}
+.collision-box p{margin:0 0 8px}
+.amb-row{margin:0 0 9px}
+.amb-ref{display:block;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;color:var(--text);margin-bottom:3px}
+.amb-row select{width:100%;padding:7px 9px;border-radius:var(--radius-sm);
+  border:1px solid var(--border);background:#17191c;color:var(--text);font-size:12.5px}
+.howto{padding:13px 16px 13px 16px;border-radius:var(--radius-sm);
+  background:var(--panel);border:1px solid var(--border-soft);
+  color:var(--text-dim);font-size:13px;line-height:1.65;margin-bottom:26px}
+.howto strong{color:var(--text)}
+.howto p{margin:0 0 10px}
+.howto p:last-child{margin-bottom:0}
+.howto b{color:var(--text)}
+.howto strong{display:block;margin:10px 0 6px}
+.howto strong:first-child{margin-top:0}
+.howto ol{margin:0;padding-left:20px}
+.howto li{margin-bottom:3px}
+.tool-note{padding:13px 16px;border-radius:var(--radius-sm);
+  background:rgba(131,81,212,.08);border:1px solid rgba(131,81,212,.28);
+  color:var(--text-dim);font-size:13px;line-height:1.6;margin-bottom:26px}
+.tool-note strong{color:var(--accent-2)}
+
+.step{margin-bottom:26px}
+.step-head{display:flex;align-items:center;gap:11px;margin-bottom:13px}
+.step-num{width:23px;height:23px;border-radius:50%;background:var(--raised);
+  border:1px solid var(--border);color:var(--text-dim);font-size:12px;font-weight:700;
+  display:grid;place-items:center;flex:none}
+.step-head h2{margin:0;font-size:14.5px;font-weight:600}
+
+.dropzone{border:1.5px dashed var(--border);border-radius:var(--radius);
+  background:linear-gradient(180deg,rgba(36,29,49,.55),rgba(28,23,38,.55));
+  transition:border-color .18s,background .18s}
+.dropzone.dragging{border-color:var(--accent);background:rgba(131,81,212,.12)}
+.dropzone-inner{padding:32px 22px 28px;text-align:center}
+.folder{display:inline-block;width:46px;height:34px;border-radius:5px 8px 8px 8px;
+  background:linear-gradient(160deg,#3f3a4a,#332e3d);border:1px solid #544a68;position:relative}
+.folder::before{content:"";position:absolute;top:-6px;left:0;width:19px;height:7px;
+  border-radius:4px 4px 0 0;background:#493f5e;border:1px solid #544a68;border-bottom:none}
+.drop-icon{margin-bottom:13px}
+.drop-title{margin:0;font-size:16px;font-weight:600}
+.drop-sub{margin:6px 0 16px;color:var(--text-faint);font-size:12.5px}
+.button-row{display:flex;gap:9px;justify-content:center;flex-wrap:wrap}
+
+.source-chip{margin-top:12px;display:flex;align-items:center;gap:13px;padding:12px 14px;
+  border-radius:var(--radius-sm);background:var(--panel);border:1px solid var(--border)}
+.chip-icon{width:9px;height:9px;border-radius:50%;background:var(--accent);
+  box-shadow:0 0 9px var(--accent);flex:none}
+.chip-body{min-width:0;flex:1}
+.chip-label{display:block;color:var(--text-faint);font-size:11px;text-transform:uppercase;
+  letter-spacing:.6px;margin-bottom:2px}
+.chip-body code{color:var(--accent-2);word-break:break-all}
+
+select{background:#17191c;color:var(--text);border:1px solid var(--border);
+  border-radius:var(--radius-sm);padding:9px 11px;font-family:ui-monospace,Menlo,monospace;
+  font-size:12.5px;max-width:100%}
+select:focus{outline:none;border-color:var(--accent)}
+
+.samples-box{background:var(--panel);border:1px solid var(--border-soft);
+  border-radius:var(--radius);padding:15px 17px}
+.gig-line{margin-top:9px;padding-top:9px;border-top:1px solid var(--border)}
+.samples-line{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px}
+.samples-found{color:var(--ok);font-weight:600}
+.samples-none{color:var(--warn);font-weight:600}
+
+button{background:var(--raised);color:var(--text);border:1px solid var(--border);
+  border-radius:var(--radius-sm);padding:9px 16px;font-size:13px;font-weight:500;
+  font-family:inherit;cursor:pointer;transition:border-color .15s,background .15s,transform .08s}
+button:hover:not(:disabled){border-color:#6a5a8c;background:#37323f}
+button:active:not(:disabled){transform:translateY(1px)}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.primary{background:linear-gradient(180deg,#8351d4,#6a41ad);border-color:#8351d4;
+  color:#150e22;font-weight:650;min-width:100px}
+button.go{background:linear-gradient(180deg,#3ecb52,#2fa843);border-color:#3ecb52;
+  color:#0d1f10;font-weight:650;min-width:130px}
+button.ghost{background:transparent;color:var(--text-dim);padding:6px 12px;font-size:12px}
+
+.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.status{color:var(--text-dim);font-size:13px}
+.status.error{color:var(--bad)}
+.status.done{color:var(--ok)}
+.progress{margin-top:13px;height:5px;border-radius:999px;background:var(--raised);overflow:hidden}
+#progress-bar{height:100%;width:0;border-radius:999px;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .2s}
+
+.panel{background:var(--panel);border:1px solid var(--border-soft);border-radius:var(--radius);
+  padding:19px 20px;margin-bottom:20px}
+.panel-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;
+  margin-bottom:15px;flex-wrap:wrap}
+.panel-head h2{margin:0;font-size:15px;font-weight:600}
+.panel-note{color:var(--text-faint);font-size:12px}
+.headline{margin:0 0 15px;font-size:14.5px;color:var(--text-dim)}
+.headline strong{color:var(--text);font-weight:650}
+.summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));
+  gap:9px;margin-bottom:15px}
+.stat{background:var(--panel-2);border:1px solid var(--border-soft);
+  border-radius:var(--radius-sm);padding:11px 13px}
+.stat .value{font-size:21px;font-weight:700;letter-spacing:-.4px;line-height:1.15}
+.stat .label{color:var(--text-faint);font-size:11.5px;margin-top:2px}
+.stat.good .value{color:var(--ok)}
+.stat.bad .value{color:var(--bad)}
+.stat.accent .value{color:var(--accent-2)}
+.advice{padding:12px 15px;border-radius:var(--radius-sm);margin-bottom:15px;
+  font-size:13px;line-height:1.6}
+.advice.bad{background:rgba(239,107,107,.09);border:1px solid rgba(239,107,107,.3);color:#e79a97}
+.advice.good{background:rgba(62,203,82,.08);border:1px solid rgba(62,203,82,.28);color:#a5e0ae}
+.advice strong{color:#fff}
+
+.table-wrap{max-height:300px;overflow:auto;border:1px solid var(--border-soft);
+  border-radius:var(--radius-sm)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--border-soft);white-space:nowrap}
+tbody tr:last-child td{border-bottom:none}
+th{position:sticky;top:0;background:var(--panel-2);color:var(--text-dim);font-weight:600;
+  font-size:11.5px;text-transform:uppercase;letter-spacing:.5px;z-index:1}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+td.file{white-space:normal;word-break:break-all;
+  font-family:ui-monospace,Menlo,monospace;color:var(--text-dim)}
+.badge{padding:3px 9px;border-radius:999px;font-size:11px;font-weight:600}
+.badge.ok{background:rgba(62,203,82,.16);color:#8fdc9a}
+.badge.bad{background:var(--bad-dim);color:#e79a97}
+.badge.dim{background:var(--raised);color:var(--text-faint)}
+
+.output-row{display:flex;gap:14px;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;padding:13px 15px;border-radius:var(--radius-sm);background:var(--panel-2);
+  border:1px solid var(--border-soft)}
+.output-body{min-width:0;flex:1}
+.output-body code{color:var(--accent-2);word-break:break-all}
+.hint{color:var(--text-faint);font-size:11.5px;margin:10px 0 0;word-break:break-all}
+.footer{margin-top:34px;padding:16px 18px;border-radius:var(--radius-sm);
+  background:var(--panel);border:1px solid var(--border-soft);
+  color:var(--text-faint);font-size:12.5px;line-height:1.6}
+.footer strong{color:var(--text-dim)}
+.footer em{color:var(--accent-2);font-style:normal}
+.unsupported{padding:14px 16px;border-radius:var(--radius-sm);background:var(--bad-dim);
+  border:1px solid var(--bad);color:#e79a97;margin-bottom:20px}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#3f3a4a;border-radius:99px;border:3px solid var(--panel)}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"><span class="chip3"></span></div>
+      <div class="brand-text">
+        <h1>LMMS Sample Embedder</h1>
+        <p>Embeds sample audio into LMMS project files</p>
+      </div>
+    </div>
+    <div class="privacy-pill"><span class="dot"></span> Runs entirely in your browser</div>
+  </header>
+
+  <div id="unsupported" class="unsupported" hidden></div>
+
+  <div class="tool-note">
+    Writes sample audio into the project file, so it plays without the original audio files.
+    All other files are copied unchanged.
+  </div>
+
+  <div class="howto">
+    <strong>About</strong>
+    <p>This tool processes files locally in your browser and does not upload anything. It writes
+    the audio of each sample into one LMMS project file, so the project plays on any machine with
+    stock LMMS 1.3, with no sample folders, no relinking and nothing extra to send. It takes one
+    final project at a time.</p>
+    <strong>How to start</strong>
+    <ol>
+      <li>Drag your final project file into the drop zone below, or click the
+        <b>Choose project file</b> button. One <code>.mmpz</code> or <code>.mmp</code>.</li>
+      <li>Click the <b>Connect gig folder</b> button and select your LMMS gig folder, for example
+        <code>Documents/lmms/samples/gig</code>. Chrome remembers it after the first time. Brave
+        and Safari ask again on each visit, and their dialog says "upload" even though nothing
+        leaves your machine.</li>
+      <li>If a sample lives somewhere other than the gig folder, click the
+        <b>Add a sample folder</b> button and select that folder as well.</li>
+      <li>Click the <b>Check</b> button. This is a preview only, and nothing is written yet. The
+        table shows how many samples will be embedded and names anything that could not be
+        found.</li>
+      <li>If a reference matches more than one file, the tool lists the candidates and waits for
+        you to pick the one you meant. It never guesses.</li>
+      <li>Click the <b>Embed &amp; save</b> button. The finished project downloads
+        automatically as one <code>-EMBEDDED</code> file. If anything fails, no file is
+        produced and the reason is shown.</li>
+      <li>Check your work. Open the downloaded project in LMMS and make sure every file loads.
+        To prove the audio really travelled, move the audio files to the trash or out of the gig
+        folder and open the project again. Every sample should still be there.</li>
+    </ol>
+    <p>&#9888;&#65039; A sample that cannot be found keeps its original path and is named in the
+    report. The rest still embed, and the project still opens.</p>
+    <p>&#9888;&#65039; Please do not modify this code or its functionality. If you find a bug,
+    DM me so I can verify it and work on a fix for everyone.</p>
+  </div>
+
+  <!-- 1 : source -->
+  <section class="step">
+    <div class="step-head"><span class="step-num">1</span><h2>Choose your final project</h2></div>
+    <div id="dropzone" class="dropzone">
+      <div class="dropzone-inner">
+        <div class="drop-icon" aria-hidden="true"><span class="folder"></span></div>
+        <p class="drop-title">Drop your final project file here</p>
+        <p class="drop-sub">
+          One .mmpz or .mmp project
+        </p>
+        <div class="button-row">
+          <button type="button" id="pick-file">Choose project file</button>
+        </div>
+      </div>
+    </div>
+    <p id="drop-error" class="status error" style="margin:9px 0 0" hidden></p>
+    <div id="source-chip" class="source-chip" hidden>
+      <span class="chip-icon"></span>
+      <div class="chip-body"><span class="chip-label">Selected</span><code id="source-path"></code></div>
+      <button id="clear-source" type="button" class="ghost">Change</button>
+    </div>
+    <input id="file-project" type="file" accept=".mmpz,.mmp" hidden />
+    <input id="file-samples" type="file" webkitdirectory directory multiple hidden />
+  </section>
+
+  <!-- samples -->
+  <section class="step">
+    <div class="samples-box">
+      <div class="samples-line">
+        <span id="gig-status" class="samples-none">gig folder not connected</span>
+        <button type="button" id="connect-gig" class="ghost" hidden>Connect gig folder</button>
+        <button type="button" id="forget-gig" class="ghost" hidden>Forget</button>
+      </div>
+      <div class="samples-line gig-line">
+        <span id="samples-status" class="samples-none">no source selected yet</span>
+        <button type="button" id="pick-samples" class="ghost">Add a sample folder…</button>
+      </div>
+      <p class="hint" style="margin-top:8px">
+        Only needed when a sample is not in the gig folder. Matched by filename.
+      </p>
+    </div>
+  </section>
+
+  <!-- 4 : run -->
+  <section class="step">
+    <div class="step-head"><span class="step-num">2</span><h2>Check, then embed</h2></div>
+    <div class="actions">
+      <button id="scan-btn" type="button" class="primary" disabled>Check</button>
+      <button id="run-btn" type="button" class="go" disabled>Embed &amp; save</button>
+      <span id="status" class="status"></span>
+    </div>
+    <div id="progress" class="progress" hidden><div id="progress-bar"></div></div>
+  </section>
+
+  <!-- scan results -->
+  <div id="ambiguous-box" class="collision-box" hidden>
+    <strong id="ambiguous-title"></strong>
+    <p>Pick the file you meant. The choice is reused for the same reference in this run.</p>
+    <div id="ambiguous-list"></div>
+  </div>
+
+  <section id="scan-panel" class="panel" hidden>
+    <div class="panel-head"><h2>Check</h2><span class="panel-note">No files written yet</span></div>
+    <p id="scan-headline" class="headline"></p>
+    <div id="scan-summary" class="summary-grid"></div>
+    <div id="scan-advice" class="advice" hidden></div>
+    <div class="table-wrap">
+      <table><thead><tr>
+        <th>Project</th><th class="num">Refs</th><th class="num">Found</th><th>Status</th>
+      </tr></thead><tbody id="scan-body"></tbody></table>
+    </div>
+  </section>
+
+  <!-- result -->
+  <section id="result-panel" class="panel" hidden>
+    <div class="panel-head"><h2>Done</h2><span id="result-note" class="panel-note"></span></div>
+    <div id="result-summary" class="summary-grid"></div>
+    <div class="output-row">
+      <div class="output-body"><span class="chip-label">Saved as</span><code id="output-name"></code></div>
+      <button id="download-btn" type="button" class="go" hidden>Save file</button>
+    </div>
+    <p id="result-hint" class="hint"></p>
+  </section>
+
+  <footer class="footer">
+    Use <em>Chrome, Brave or Edge</em>. The finished project downloads on its own. Works offline,
+    nothing is uploaded.
+  </footer>
+</div>
+
+<script>
+'use strict';
+/* ===========================================================================
+   LMMS Sample Embedder, standalone browser build.
+
+   Writes sample audio into the project as base64, following LMMS's own format:
+
+     save:  src="…"; if src is empty -> sampledata="<base64>"
+     load:  if src non-empty -> load that file (error if missing, NO fallback)
+            else if sampledata -> SampleBuffer::fromBase64(...)
+
+   So `src` must be REMOVED, not blanked, or the embedded audio is ignored.
+   The payload is a raw SampleFrame array: two float32s (L,R) per frame.
+   =========================================================================== */
+
+const SUPPORTED = typeof CompressionStream === 'function' && typeof DecompressionStream === 'function';
+const CAN_STREAM = typeof window.showDirectoryPicker === 'function';
+
+if (!SUPPORTED) {
+  const b = document.getElementById('unsupported');
+  b.hidden = false;
+  b.textContent = 'This browser lacks CompressionStream / DecompressionStream, which this tool ' +
+    'needs to read and write .mmpz files. Please use a current Chrome, Brave, Edge or Safari 16.4+.';
+}
+
+const te = new TextEncoder();
+const td = new TextDecoder('utf-8', { fatal: true });
+
+/* A hostile project can be a few hundred kilobytes that inflate to gigabytes.
+   Reading the stream in chunks and stopping the moment the total passes the
+   limit means the memory is never allocated, rather than checking a size after
+   the whole thing is already in hand. The cap is generous: a real project with
+   embedded audio can be a few hundred megabytes. */
+const MAX_INFLATED = 512 * 1024 * 1024;
+
+async function readBounded(stream, limit = MAX_INFLATED, what = 'file') {
+  const reader = stream.getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      total += value.length;
+      if (total > limit) {
+        await reader.cancel();
+        throw new Error(
+          `${what} expands past ${Math.round(limit / 1048576)} MB and was refused. ` +
+          `A file this size is either damaged or built to exhaust memory.`);
+      }
+      chunks.push(value);
+    }
+  } finally { try { reader.releaseLock(); } catch {} }
+  const out = new Uint8Array(total);
+  let at = 0;
+  for (const c of chunks) { out.set(c, at); at += c.length; }
+  return out;
+}
+
+const through = async (bytes, t) =>
+  readBounded(new Blob([bytes]).stream().pipeThrough(t));
+const inflateZlib = (b) => through(b, new DecompressionStream('deflate'));
+const deflateZlib = (b) => through(b, new CompressionStream('deflate'));
+const inflateRaw = (b) => through(b, new DecompressionStream('deflate-raw'));
+const deflateRaw = (b) => through(b, new CompressionStream('deflate-raw'));
+
+/* ---------- mmpz ---------- */
+
+async function decompressMmpz(bytes) {
+  if (bytes.length < 5) throw new Error('too short to be a .mmpz');
+  const declared = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(0, false);
+  if (declared > MAX_INFLATED) throw new Error(`declares ${declared} bytes, past what this tool will inflate`);
+  const out = await inflateZlib(bytes.subarray(4));
+  if (out.length !== declared) throw new Error(`declared ${declared} != actual ${out.length}`);
+  return out;
+}
+
+async function compressMmpz(payload) {
+  if (!payload.length) return new Uint8Array(4);
+  const d = await deflateZlib(payload);
+  const r = new Uint8Array(4 + d.length);
+  new DataView(r.buffer).setUint32(0, payload.length, false);
+  r.set(d, 4);
+  return r;
+}
+
+/* ---------- WAV -> SampleFrame array ---------- */
+
+/**
+ * Decode any audio file the browser can read into LMMS SampleFrame layout:
+ * interleaved stereo float32.
+ *
+ * decodeAudioData handles WAV, MP3, OGG, FLAC, AIFF and AAC, and resamples to
+ * the context's rate. The context is created at 44100 because embedded audio
+ * carries no sample rate of its own and LMMS assumes it is already at the
+ * engine rate, which defaults to 44100. Feeding it 48kHz frames makes the
+ * project play at the wrong speed. See DECISIONS.md.
+ */
+const TARGET_RATE = 44100;
+
+async function decodeToFrames(bytes) {
+  const ctx = new OfflineAudioContext(2, 1, TARGET_RATE);
+  // decodeAudioData needs its own ArrayBuffer, so hand it a copy.
+  const copy = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+  const buf = await ctx.decodeAudioData(copy);
+
+  const n = buf.length;
+  const left = buf.getChannelData(0);
+  const right = buf.numberOfChannels > 1 ? buf.getChannelData(1) : left;
+
+  const out = new Uint8Array(n * 8);
+  const dv = new DataView(out.buffer);
+  for (let i = 0; i < n; i++) {
+    dv.setFloat32(i * 8, left[i], true);
+    dv.setFloat32(i * 8 + 4, right[i], true);
+  }
+  return { frames: out, frameCount: n, rate: buf.sampleRate, channels: buf.numberOfChannels };
+}
+
+/** Chunked base64, avoids blowing the argument limit on multi-MB buffers. */
+function toBase64(bytes) {
+  let s = '';
+  const CH = 0x8000;
+  for (let i = 0; i < bytes.length; i += CH) {
+    s += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
+  }
+  return btoa(s);
+}
+
+/* ---------- LMMS reference handling ---------- */
+
+const SAMPLE_NODES = ['audiofileprocessor', 'sampleclip', 'sampletco', 'slicert'];
+// Prefixes carry no slash, so a naive basename() would keep them and miss.
+const LMMS_PREFIX = /^(factorysample|usersample|usergig|usersoundfont|local):/i;
+const AUDIO_EXT = /\.(wav|aiff?|flac|ogg|mp3|raw)$/i;
+
+/* src comes straight out of the raw XML, so a sample called "R&B Piano.wav" is
+   sitting in the attribute as "R&amp;B Piano.wav". Matching that against the
+   filename on disk finds nothing and the project embeds nothing, while the
+   report names a file that looks identical to the one in the folder. */
+const xmlUnescape = (v) => String(v)
+  .replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'")
+  .replace(/&#x([0-9a-fA-F]+);/g, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+  .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(parseInt(d, 10)))
+  .replace(/&amp;/g,'&');
+
+const sampleNameOf = (src) => {
+  const c = xmlUnescape(src).replace(/\\/g, '/').replace(LMMS_PREFIX, '');
+  const i = c.lastIndexOf('/');
+  return i === -1 ? c : c.slice(i + 1);
+};
+/* LMMS stores its bundled samples either with the factorysample: prefix or as
+   a bare path under one of its sample folders, such as drums/kick_hiphop01.ogg.
+   Only the prefixed form was recognised, so the bare form was treated as a
+   user sample and reported missing. */
+const FACTORY_DIRS = /^(basses|bassloops|beats|drums|drumsynth|effects|instruments|latin|misc|shapes|stringsnpads|waveforms)\//i;
+const isFactory = (src) => {
+  if (/^factorysample:/i.test(src)) return true;
+  const c = String(src).replace(/\\/g, '/');
+  if (/^[a-z]:\//i.test(c) || c.startsWith('/') || LMMS_PREFIX.test(c)) return false;
+  return FACTORY_DIRS.test(c);
+};
+const isProjectFile = (n) => /\.(mmpz|mmp)(\.bak)?$/i.test(n);
+const isCompressedName = (n) => /\.mmpz(\.bak)?$/i.test(n);
+const xmlEscape = (v) => v.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+
+const NODE_RE = new RegExp(`<(?:${SAMPLE_NODES.join('|')})\\b[^>]*>`, 'g');
+const TAG_RE  = new RegExp(`<(${SAMPLE_NODES.join('|')})\\b([^>]*?)\\s*src="([^"]*)"([^>]*)>`, 'g');
+
+function collectRefs(xml) {
+  const refs = [];
+  for (const tag of xml.match(NODE_RE) || []) {
+    const m = tag.match(/\bsrc="([^"]*)"/);
+    if (m) refs.push(m[1]);
+  }
+  return refs;
+}
+
+
+/* ---------- app state ---------- */
+
+const state = { kind: null, label: '', items: [], samples: new Map(),
+                scanned: null, output: null, choices: new Map(), ambiguous: [],
+                busy: false, run: 0,
+                gigHandle: null, gigCount: 0 };
+
+const $ = (id) => document.getElementById(id);
+const setStatus = (m, tone = '') => { $('status').textContent = m || ''; $('status').className = 'status' + (tone ? ' ' + tone : ''); };
+/* Quotes matter as much as angle brackets: these values land inside attributes,
+   and a file named  Kick" onfocus="...  would otherwise close the attribute and
+   add its own. */
+const esc = (v) => String(v ?? '')
+  .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+  .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+const mb = (n) => `${(n / 1048576).toFixed(1)} MB`;
+
+/* CORE START: pure logic, also loaded directly by tests/embedindex.test.js */
+
+/* Files are indexed by their full relative path, not just their name, so two
+   folders holding a Kick.wav stay separable. A reference is matched by exact
+   path first, then by the longest path suffix that only one file answers to,
+   and by bare filename only when exactly one file carries it. Anything still
+   plural is ambiguous and is put to the user rather than guessed at. */
+const normPath = (p) => String(p).replace(/\\/g, '/').replace(/^\.\//, '');
+const segmentsOf = (p) => normPath(p).split('/').filter(Boolean);
+
+function indexKey(relPath) {
+  return normPath(relPath).toLowerCase();
+}
+
+/* Every suffix of a path, longest first: a/b/c.wav, b/c.wav, c.wav */
+function suffixes(relPath) {
+  const seg = segmentsOf(relPath);
+  const out = [];
+  for (let i = 0; i < seg.length; i++) out.push(seg.slice(i).join('/'));
+  return out;
+}
+
+function resolveSample(src, samples, choices) {
+  const chosen = choices && choices.get(src);
+  if (chosen && samples.has(chosen)) {
+    return { status: 'found', key: chosen, getBytes: samples.get(chosen) };
+  }
+
+  const wanted = normPath(xmlUnescape(String(src)).replace(LMMS_PREFIX, ''));
+  const keys = [...samples.keys()];
+  const lower = indexKey(wanted);
+
+  const exact = keys.filter((k) => indexKey(k) === lower);
+  if (exact.length === 1) return { status: 'found', key: exact[0], getBytes: samples.get(exact[0]) };
+  if (exact.length > 1) return { status: 'ambiguous', candidates: exact };
+
+  for (const suffix of suffixes(wanted)) {
+    const want = suffix.toLowerCase();
+    const hits = keys.filter((k) => {
+      const ks = indexKey(k);
+      return ks === want || ks.endsWith('/' + want);
+    });
+    if (hits.length === 1) return { status: 'found', key: hits[0], getBytes: samples.get(hits[0]) };
+    if (hits.length > 1) return { status: 'ambiguous', candidates: hits };
+  }
+  return { status: 'missing', candidates: [] };
+}
+
+/* Everything below belongs to one project. A different project must not inherit
+   the previous ambiguity choices, scan or output, or the user would embed with
+   a decision they made about a different file. Pressing Check again on the same
+   project keeps the choices, which is why this runs on load and not on scan. */
+function resetProjectState(state) {
+  state.choices.clear();
+  state.ambiguous = [];
+  state.scanned = null;
+  state.output = null;
+  return state;
+}
+
+/* CORE END */
+
+function addSample(relPath, getBytes) {
+  const clean = normPath(relPath);
+  if (!AUDIO_EXT.test(clean) || isMacJunk(clean)) return;
+  if (!state.samples.has(clean)) state.samples.set(clean, getBytes);
+}
+
+/* ---------- remembered gig folder ---------- */
+
+/* A page cannot open a folder on its own, so the handle from one pick is kept
+   in IndexedDB. Chrome hands it back on the next visit and the folder is read
+   again without a second prompt, as long as permission still stands. */
+const GIG_DB = 'lmms-tools', GIG_STORE = 'handles', GIG_KEY = 'gig-folder';
+
+const idb = () => new Promise((res, rej) => {
+  const r = indexedDB.open(GIG_DB, 1);
+  r.onupgradeneeded = () => r.result.createObjectStore(GIG_STORE);
+  r.onsuccess = () => res(r.result);
+  r.onerror = () => rej(r.error);
+});
+const idbPut = async (k, v) => { const db = await idb(); return new Promise((res, rej) => {
+  const t = db.transaction(GIG_STORE, 'readwrite');
+  t.objectStore(GIG_STORE).put(v, k); t.oncomplete = res; t.onerror = () => rej(t.error); }); };
+const idbGet = async (k) => { const db = await idb(); return new Promise((res, rej) => {
+  const t = db.transaction(GIG_STORE, 'readonly');
+  const q = t.objectStore(GIG_STORE).get(k);
+  q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); };
+const idbDel = async (k) => { const db = await idb(); return new Promise((res, rej) => {
+  const t = db.transaction(GIG_STORE, 'readwrite');
+  t.objectStore(GIG_STORE).delete(k); t.oncomplete = res; t.onerror = () => rej(t.error); }); };
+
+async function indexDirectory(handle, prefix = '') {
+  let n = 0;
+  for await (const [name, h] of handle.entries()) {
+    const rel = prefix ? `${prefix}/${name}` : name;
+    if (h.kind === 'directory') { n += await indexDirectory(h, rel); continue; }
+    if (!AUDIO_EXT.test(name)) continue;
+    addSample(rel, async () => new Uint8Array(await (await h.getFile()).arrayBuffer()));
+    n++;
+  }
+  return n;
+}
+
+async function useGigHandle(handle, remember) {
+  state.gigHandle = handle;
+  const n = await indexDirectory(handle);
+  state.gigCount = n;
+  if (remember) { try { await idbPut(GIG_KEY, handle); } catch {} }
+  paintGig();
+  state.scanned = null;
+  refreshSamples(); refresh();
+  return n;
+}
+
+function paintGig() {
+  const el = $('gig-status');
+  if (state.gigHandle) {
+    el.textContent = `${state.gigHandle.name}, ${state.gigCount} audio file(s)`;
+    el.className = 'samples-found';
+    $('connect-gig').hidden = true;
+    $('forget-gig').hidden = false;
+  } else {
+    el.textContent = CAN_STREAM ? 'gig folder not connected'
+      : 'gig folder not loaded. This browser forgets the connection, so pick the folder each visit';
+    el.className = 'samples-none';
+    $('connect-gig').hidden = false;
+    $('forget-gig').hidden = true;
+  }
+}
+
+$('connect-gig').addEventListener('click', async () => {
+  if (!CAN_STREAM) { state.gigPickPending = true; $('file-samples').click(); return; }
+  try {
+    const h = await window.showDirectoryPicker({ mode: 'read' });
+    const n = await useGigHandle(h, true);
+    setStatus(n ? `gig folder connected, ${n} audio file(s)` : 'That folder has no audio files.',
+      n ? '' : 'error');
+  } catch { /* picker dismissed */ }
+});
+
+$('forget-gig').addEventListener('click', async () => {
+  state.gigHandle = null; state.gigCount = 0;
+  try { await idbDel(GIG_KEY); } catch {}
+  state.samples.clear(); state.scanned = null;
+  paintGig(); refreshSamples(); refresh();
+  setStatus('gig folder forgotten');
+});
+
+/* Restores the folder picked on an earlier visit. Chrome keeps the grant for
+   the origin, so this is silent when the permission is still in force. */
+(async () => {
+  paintGig();
+  if (!CAN_STREAM) return;
+  try {
+    const h = await idbGet(GIG_KEY);
+    if (!h) return;
+    const perm = await h.queryPermission({ mode: 'read' });
+    if (perm === 'granted') { await useGigHandle(h, false); return; }
+    $('gig-status').textContent = `${h.name}, click to reconnect`;
+    $('connect-gig').hidden = false;
+    $('connect-gig').textContent = 'Reconnect gig folder';
+    $('connect-gig').onclick = async () => {
+      if (await h.requestPermission({ mode: 'read' }) === 'granted') {
+        $('connect-gig').textContent = 'Connect gig folder';
+        $('connect-gig').onclick = null;
+        await useGigHandle(h, true);
+      }
+    };
+  } catch {}
+})();
+
+function refreshSamples() {
+  const n = new Set([...state.samples.keys()].map((k) => k.toLowerCase())).size;
+  const el = $('samples-status');
+  if (!state.items.length) { el.textContent = 'no source selected yet'; el.className = 'samples-none'; return; }
+  if (n === 0) { el.textContent = 'no audio files found. Add a sample folder.'; el.className = 'samples-none'; }
+  else { el.textContent = `${n} audio file(s) available`; el.className = 'samples-found'; }
+}
+
+/* macOS writes an AppleDouble sidecar for every file when a folder is zipped in
+   Finder: a __MACOSX/ copy whose name starts with "._". They carry the .mmpz
+   extension but hold no project, so they are dropped from the source list. */
+const isMacJunk = (p) => {
+  const s = String(p).replace(/\\/g, '/');
+  return /(^|\/)__MACOSX\//.test(s) || /(^|\/)\._/.test(s) || /(^|\/)\.DS_Store$/.test(s);
+};
+const setDropError = (m) => { const el = $('drop-error'); el.textContent = m || ''; el.hidden = !m; };
+
+function setSource(kind, label, items) {
+  items = items.filter((i) => !isMacJunk(i.name));
+  state.kind = kind; state.label = label; state.items = items; state.scanned = null;
+  const projects = items.filter((i) => isProjectFile(i.name) && !i.isDir).length;
+  $('source-path').textContent = `${label} (${projects} LMMS file(s), ${items.length} file(s) total)`;
+  $('source-chip').hidden = false;
+  $('dropzone').hidden = true;
+  $('scan-panel').hidden = true; $('result-panel').hidden = true;
+  setDropError('');
+  refreshSamples(); refresh();
+}
+
+$('clear-source').addEventListener('click', () => {
+  if (state.busy) return;
+  state.items = []; state.samples.clear();
+  for (const id of ['file-project', 'file-samples']) { const el = $(id); if (el) el.value = ''; }
+  $('output-name').textContent = '';
+  resetProjectState(state);
+  $('download-btn').hidden = true;
+  $('ambiguous-box').hidden = true;
+  if (state.gigHandle) { indexDirectory(state.gigHandle).then((n) => { state.gigCount = n; paintGig(); refreshSamples(); }); }
+  $('source-chip').hidden = true; $('dropzone').hidden = false;
+  $('scan-panel').hidden = true; $('result-panel').hidden = true;
+  refreshSamples(); setStatus(''); refresh();
+});
+
+/* ---------- input ---------- */
+
+function useProjectFile(f) {
+  if (state.busy) { setDropError('Still embedding. Wait for it to finish before loading another project.'); return; }
+  if (!isProjectFile(f.name)) { setDropError('That is not an LMMS project file (.mmpz or .mmp).'); return; }
+  resetProjectState(state);
+  // A file input keeps its last pick, so choosing the same file again would
+  // fire no change event.
+  for (const id of ['file-project', 'file-samples']) { const el = $(id); if (el) el.value = ''; }
+  $('output-name').textContent = '';
+  $('download-btn').hidden = true;
+  $('result-panel').hidden = true;
+  $('ambiguous-box').hidden = true;
+  $('scan-panel').hidden = true;
+  $('progress').hidden = true;
+  $('progress-bar').style.width = '0%';
+  const items = [{ name: f.name, isDir: false,
+    getBytes: async () => new Uint8Array(await f.arrayBuffer()),
+    passthrough: null, file: f }];
+  setSource('file', f.name, items);
+  setStatus('');
+}
+
+$('pick-file').addEventListener('click', () => $('file-project').click());
+$('file-project').addEventListener('change', (e) => {
+  if (e.target.files[0]) useProjectFile(e.target.files[0]);
+});
+$('pick-samples').addEventListener('click', () => $('file-samples').click());
+
+$('file-samples').addEventListener('change', (e) => {
+  let added = 0;
+  for (const f of e.target.files) {
+    if (!AUDIO_EXT.test(f.name)) continue;
+    addSample(f.webkitRelativePath || f.name, async () => new Uint8Array(await f.arrayBuffer()));
+    added++;
+  }
+  state.scanned = null;
+  // The gig button falls back to this input where the folder API is missing.
+  // Reflect the load on the gig line, or it looks like nothing happened.
+  if (state.gigPickPending) {
+    state.gigPickPending = false;
+    if (added) {
+      const root = (e.target.files[0]?.webkitRelativePath || '').split('/')[0] || 'folder';
+      $('gig-status').textContent = `${root}, ${added} audio file(s), this visit only`;
+      $('gig-status').className = 'samples-found';
+    }
+  }
+  refreshSamples(); refresh();
+  setStatus(added ? `added ${added} audio file(s)` : 'No audio files in that folder.',
+    added ? '' : 'error');
+});
+
+['dragenter','dragover'].forEach((t) => document.addEventListener(t, (e) => {
+  e.preventDefault(); $('dropzone').classList.add('dragging'); }));
+['dragleave','drop'].forEach((t) => document.addEventListener(t, (e) => {
+  e.preventDefault(); if (t === 'drop') $('dropzone').classList.remove('dragging'); }));
+document.addEventListener('drop', async (e) => {
+  const f = e.dataTransfer?.files[0];
+  if (!f) return;
+  if (isProjectFile(f.name)) useProjectFile(f);
+  else setDropError('Drop one .mmpz or .mmp project file.');
+});
+
+/* Every project in the source gets embedded. One final project is one
+   dropped .mmpz. */
+function targets() {
+  return state.items.filter((i) => isProjectFile(i.name) && !i.isDir);
+}
+
+function paintAmbiguous(list) {
+  state.ambiguous = list;
+  const box = $('ambiguous-box');
+  if (!list.length) { box.hidden = true; return; }
+  $('ambiguous-title').textContent = `${list.length} reference(s) match more than one file`;
+  $('ambiguous-list').innerHTML = list.map((a, i) => {
+    const opts = a.candidates.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+    return `<div class="amb-row"><span class="amb-ref">${esc(a.src)}</span>` +
+      `<select data-amb="${i}"><option value="">Choose the file you meant</option>${opts}</select></div>`;
+  }).join('');
+  for (const sel of $('ambiguous-list').querySelectorAll('select')) {
+    sel.addEventListener('change', () => {
+      const a = list[Number(sel.dataset.amb)];
+      if (sel.value) state.choices.set(a.src, sel.value);
+      else state.choices.delete(a.src);
+      state.scanned = null;
+      refresh();
+    });
+  }
+  box.hidden = false;
+}
+
+function refresh() {
+  const ready = SUPPORTED && state.items.length > 0 && targets().length > 0;
+  $('scan-btn').disabled = !ready;
+  const unresolved = (state.ambiguous || []).some((a) => !state.choices.has(a.src));
+  $('run-btn').disabled = !(ready && state.scanned && state.scanned.embeddable > 0 && !unresolved);
+}
+
+/* ---------- scan ---------- */
+
+const stat = (v, l, tone = '') =>
+  `<div class="stat ${tone}"><div class="value">${v}</div><div class="label">${l}</div></div>`;
+
+$('scan-btn').addEventListener('click', async () => {
+  setStatus('checking…'); $('scan-btn').disabled = true; $('run-btn').disabled = true;
+  $('progress').hidden = false; $('result-panel').hidden = true;
+
+  if (state.gigHandle) {
+    state.samples.clear();
+    try { state.gigCount = await indexDirectory(state.gigHandle); } catch {}
+    paintGig(); refreshSamples();
+  }
+
+  const rows = [];
+  let refs = 0, embeddable = 0, missingTotal = 0, factoryTotal = 0, emptyTotal = 0;
+  const missingNames = new Set();
+  const ambiguousRefs = [];
+
+  try {
+    const list = targets();
+    for (let i = 0; i < list.length; i++) {
+      const item = list[i];
+      let row = { file: item.name, refs: 0, found: 0, status: 'OK', detail: '' };
+      try {
+        const bytes = await item.getBytes();
+        const xml = td.decode(isCompressedName(item.name) ? await decompressMmpz(bytes) : bytes);
+        let found = 0, missing = 0, factory = 0, empty = 0, ambiguous = 0;
+        for (const src of collectRefs(xml)) {
+          if (!src) { empty++; continue; }
+          if (isFactory(src)) { factory++; continue; }
+          const hit = resolveSample(src, state.samples, state.choices);
+          if (hit.status === 'found') found++;
+          else if (hit.status === 'ambiguous') {
+            ambiguous++;
+            if (!ambiguousRefs.some((a) => a.src === src)) {
+              ambiguousRefs.push({ src, candidates: hit.candidates });
+            }
+          } else { missing++; missingNames.add(sampleNameOf(src)); }
+        }
+        row.ambiguous = ambiguous;
+        row.refs = found + missing + factory + ambiguous;
+        row.found = found;
+        refs += row.refs; embeddable += found; missingTotal += missing;
+        factoryTotal += factory; emptyTotal += empty;
+        if (ambiguous) { row.status = 'AMBIGUOUS'; row.detail = `${ambiguous} reference(s) match more than one file`; }
+        else if (missing) { row.status = 'MISSING'; row.detail = `${missing} sample(s) not found`; }
+        else if (!found && factory) { row.status = 'FACTORY ONLY'; row.detail = 'uses only LMMS built-in samples'; }
+        else if (!found) { row.status = 'NO SAMPLES'; row.detail = empty ? `${empty} empty slot(s)` : 'nothing to embed'; }
+        else row.detail = `${found} will be embedded`;
+      } catch (err) {
+        row.status = 'ERROR'; row.detail = err.message;
+      }
+      rows.push(row);
+      $('progress-bar').style.width = `${Math.round(((i + 1) / list.length) * 100)}%`;
+    }
+
+    state.scanned = { rows, refs, embeddable, missingTotal };
+
+    $('scan-headline').innerHTML =
+      `<strong>${rows.length}</strong> LMMS file(s) · <strong>${refs}</strong> sample reference(s) · ` +
+      `<strong>${embeddable}</strong> will be embedded · <strong>${missingTotal}</strong> missing`;
+    $('scan-summary').innerHTML = [
+      stat(rows.length, 'LMMS files'),
+      stat(embeddable, 'to embed', 'good'),
+      stat(missingTotal, 'missing', missingTotal ? 'bad' : ''),
+      stat(factoryTotal, 'LMMS built-ins'),
+      stat(emptyTotal, 'empty slots'),
+    ].join('');
+
+    const advice = $('scan-advice');
+    if (missingTotal) {
+      advice.className = 'advice bad';
+      advice.innerHTML = `<strong>${missingNames.size} sample(s) not located</strong> ` +
+        `(${missingTotal} reference(s)). Not found: ` +
+        `<code>${esc([...missingNames].slice(0,6).join(', '))}</code>` +
+        `${missingNames.size > 6 ? ', and others' : ''}. ` +
+        `Connect the gig folder or add a sample folder above, then Check again.`;
+      advice.hidden = false;
+    } else if (ambiguousRefs.length) {
+      advice.className = 'advice bad';
+      advice.innerHTML = `<strong>${ambiguousRefs.length} reference(s) match more than one file.</strong> ` +
+        'Pick the file you meant for each one below, then Check again.';
+      advice.hidden = false;
+    } else if (embeddable) {
+      advice.className = 'advice good';
+      advice.innerHTML = 'All samples found.';
+      advice.hidden = false;
+    } else advice.hidden = true;
+
+    $('scan-body').innerHTML = rows.map((r) => `
+      <tr><td class="file">${esc(r.file)}</td><td class="num">${r.refs}</td><td class="num">${r.found}</td>
+      <td><span class="badge ${r.status === 'OK' ? 'ok' : r.status === 'MISSING' || r.status === 'ERROR' ? 'bad' : 'dim'}">${esc(r.status)}</span>
+      <div class="hint" style="margin:2px 0 0">${esc(r.detail)}</div></td></tr>`).join('');
+
+    paintAmbiguous(ambiguousRefs);
+    $('scan-panel').hidden = false;
+    setStatus(missingTotal ? 'Check complete. Some samples were not located.' : 'Check complete. Ready to embed.',
+      missingTotal ? 'error' : 'done');
+  } catch (err) {
+    setStatus(err.message, 'error');
+  } finally { $('progress').hidden = true; refresh(); }
+});
+
+/* ---------- embed ---------- */
+
+/* Not a policy cap. A JavaScript string tops out at about 536 M characters
+   (the V8 limit, Chrome and Node alike), and the whole project has to exist as
+   one string to be written. Estimate first, so a project past the ceiling gets
+   a sentence naming the heavy sample instead of an opaque RangeError halfway
+   through. Each clip using a sample is a full copy of it, because LMMS gives a
+   clip no way to point at another clip's buffer; an instrument is two copies
+   (sampledata for 1.3, srcdata for the 1.2 loader bug). */
+const MAX_XML_CHARS = 500 * 1024 * 1024;
+
+function checkPayloadSize(xml, cache) {
+  let total = xml.length;
+  const per = new Map();
+  for (const tag of xml.match(NODE_RE) || []) {
+    const m = tag.match(/\bsrc="([^"]*)"/);
+    if (!m || !m[1] || isFactory(m[1])) continue;
+    const name = m[1];
+    const b64 = cache.get(name);
+    if (!b64) continue;
+    const copies = /^<(sampleclip|sampletco)\b/.test(tag) ? 1 : 2;
+    total += b64.length * copies;
+    per.set(name, (per.get(name) || 0) + b64.length * copies);
+  }
+  if (total > MAX_XML_CHARS) {
+    const worst = [...per.entries()].sort((a, b) => b[1] - a[1])[0];
+    throw new Error(
+      `Project would reach ${(total / 1048576).toFixed(0)} MB of text, past the ${
+      (MAX_XML_CHARS / 1048576).toFixed(0)} MB a browser can hold as one string. ` +
+      `${worst ? `${worst[0]} accounts for ${(worst[1] / 1048576).toFixed(0)} MB, ` +
+      `copied once into every clip that uses it. ` : ''}` +
+      `The native build has no such ceiling: lmms embedsamples <in> <out>.`
+    );
+  }
+  return total;
+}
+
+async function embedXml(xml, cache, counters) {
+  const wanted = new Set();
+  for (const src of collectRefs(xml)) {
+    if (src && !isFactory(src)) wanted.add(src);
+  }
+  for (const src of wanted) {
+    if (cache.has(src)) continue;
+    const hit = resolveSample(src, state.samples, state.choices);
+    if (hit.status !== 'found') { cache.set(src, null); continue; }
+    try {
+      cache.set(src, toBase64((await decodeToFrames(await hit.getBytes())).frames));
+    } catch { cache.set(src, null); }
+  }
+
+  counters.projected = checkPayloadSize(xml, cache);
+
+  return xml.replace(TAG_RE, (whole, tag, before, src, after) => {
+    if (!src) { counters.empty++; return whole; }
+    if (isFactory(src)) { counters.factory++; return whole; }
+    const b64 = cache.get(src);
+    if (!b64) { counters.missing++; return whole; }
+    counters.embedded++;
+    const selfClosing = /\/\s*$/.test(after);
+    let attrs = `${before} ${after.replace(/\/\s*$/, '')}`
+      .replace(/\s*\b(sampledata|srcdata|data)="[^"]*"/g, '').replace(/\s+/g, ' ').trim();
+    // A sample clip on a Sample track reads "data" beside "sample_rate".
+    // sampledata belongs to instruments only, so a clip given sampledata and
+    // no src loads nothing and the track is silent with no error.
+    const isClip = tag === 'sampleclip' || tag === 'sampletco';
+    if (isClip && !/\bsample_rate="/.test(attrs)) { attrs += ' sample_rate="44100"'; }
+    // LMMS 1.2 checks "sampledata" but reads "srcdata" (bug in stable-1.2), so
+    // write both. 1.3 reads sampledata and ignores srcdata. Measured: with
+    // sampledata alone, 1.2.2 renders silence.
+    const payload = isClip
+      ? `data="${xmlEscape(b64)}"`
+      : `sampledata="${xmlEscape(b64)}" srcdata="${xmlEscape(b64)}"`;
+    return `<${tag} ${attrs} ${payload}${selfClosing ? '/' : ''}>`;
+  });
+}
+
+$('run-btn').addEventListener('click', async () => {
+  const item = targets()[0];
+  if (!item) { setStatus('No project selected.', 'error'); return; }
+  if (state.busy) return;
+  state.busy = true;
+  // A run belongs to the project that started it. If another project is loaded
+  // before it finishes, the finished work is dropped rather than shown under
+  // the new project's name.
+  const runId = ++state.run;
+  const outName = `${state.label.replace(/\.(mmpz|mmp)$/i, '')}-EMBEDDED`;
+
+  setStatus('embedding…'); $('scan-btn').disabled = true; $('run-btn').disabled = true;
+  $('progress').hidden = false;
+  $('download-btn').hidden = true;
+  $('result-panel').hidden = true;
+  state.output = null;
+
+  const cache = new Map();
+  const counters = { embedded: 0, missing: 0, empty: 0, factory: 0 };
+
+  try {
+    const bytes = await item.getBytes();
+    const compressed = isCompressedName(item.name);
+    const xml = td.decode(compressed ? await decompressMmpz(bytes) : bytes);
+    const updated = await embedXml(xml, cache, counters);
+
+    // A node that kept src would make LMMS ignore the embedded audio.
+    if (/<audiofileprocessor[^>]*\bsrc="[^"]+"[^>]*sampledata=/.test(updated)) {
+      throw new Error('a sample kept its path alongside the embedded audio');
+    }
+    if (!counters.embedded) {
+      throw new Error('No samples could be embedded. Nothing was written.');
+    }
+
+    const outBytes = te.encode(updated);
+    const payload = compressed ? await compressMmpz(outBytes) : outBytes;
+
+    // Read the result back before offering it, so a broken file is never
+    // handed over as a finished one.
+    const roundTrip = td.decode(compressed ? await decompressMmpz(payload) : payload);
+    if (roundTrip !== updated) throw new Error('the written project did not read back identically');
+
+    if (runId !== state.run) return;
+    state.output = new Blob([payload]);
+    $('output-name').textContent = `${outName}${compressed ? '.mmpz' : '.mmp'}`;
+    $('download-btn').hidden = false;
+    $('result-hint').textContent = '';
+
+    $('result-summary').innerHTML = [
+      stat(counters.embedded, 'samples embedded', 'good'),
+      stat(counters.missing, 'not found', counters.missing ? 'bad' : ''),
+      stat(counters.factory, 'LMMS built-ins left alone'),
+      stat(mb(payload.length), 'file size'),
+    ].join('');
+    $('result-note').textContent = counters.missing
+      ? 'Some samples were not found and kept their paths'
+      : 'Your original project was not modified';
+    $('result-panel').hidden = false;
+    $('result-panel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+    setStatus(counters.missing ? 'Finished, some samples were not found.' : 'Done.',
+      counters.missing ? 'error' : 'done');
+    $('download-btn').click();
+  } catch (err) {
+    if (runId === state.run) {
+      state.output = null;
+      $('download-btn').hidden = true;
+      $('result-panel').hidden = true;
+      setStatus(err.message, 'error');
+    }
+  } finally { state.busy = false; $('progress').hidden = true; refresh(); }
+});
+
+$('download-btn').addEventListener('click', () => {
+  if (!state.output) return;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(state.output);
+  a.download = $('output-name').textContent.trim();
+  // Firefox starts a download only from an anchor that is in the document.
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 15000);
+});
+
+refreshSamples();
+refresh();
+</script>
+</body>
+</html>
