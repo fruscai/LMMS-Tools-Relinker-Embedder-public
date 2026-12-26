@@ -1,5 +1,7 @@
 # LMMS Path Relinker + Sample Embedder
 
+[Contributing](CONTRIBUTING.md) · [Security and privacy](SECURITY.md) · [Source history](https://github.com/fruscai/LMMS-Tools-Relinker-Embedder-public/commits/main/)
+
 Fix broken sample paths in LMMS projects, or write the audio into the project so it plays on a
 machine that doesn't have the files.
 
@@ -144,12 +146,16 @@ See [RELEASE_NOTES.md](RELEASE_NOTES.md), [LMMS format notes](docs/LMMS_FORMAT_N
 
 MIT
 
-## Contributing
+## Inspecting paths before relinking
 
-Use the fixtures in `tests/fixtures` for path and embedding changes. Reopen a copy of the output after moving the original sample directory. Include the input format and failing test name in a report. Keep personal library paths and licensed audio private.
+[The scanner](src/core/scanner.js) walks project files. [Path replacement](src/core/pathReplace.js) and [embedding](src/core/embed.js) handle different operations. The [desktop entry](src/main/main.js) and [web dashboard](web/lmms-tools.html) provide separate interfaces.
 
-From the repository root, run the following check in a POSIX shell.
+After installing dependencies with `npm ci --ignore-scripts`, run `node tools/list-paths.js tests/fixtures/fixture.mmp`. The first line should read `projects read: 1 / 1`. Inspect the reported roots before choosing a replacement. This command does not require launching Electron.
 
-```sh
-npm ci --ignore-scripts && npm test
-```
+**Troubleshooting.** If the fixture works but a folder returns no matches, compare the old root with the path actually stored in the project. If the desktop executable is missing after an install with scripts disabled, use the regular desktop installation below.
+
+## Source status
+
+**December 26, 2026.** The Node suite passed all 115 tests and the path listing command read the supplied project. Desktop packaging and playback in LMMS are separate checks.
+
+No GitHub release was published as of this check. See [release notes](RELEASE_NOTES.md) for the project history.

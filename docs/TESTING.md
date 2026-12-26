@@ -4,6 +4,10 @@
 npm test
 ```
 
+On December 26, 2026, the full suite passed 115 tests on Node.js 26.5.0 with no skips. Run `npm ci --ignore-scripts` before `npm test` in a fresh checkout. This run did not test native playback.
+
+## Earlier checks
+
 The bundled project fixtures in this candidate are independently authored synthetic
 XML and compressed equivalents. The local review passed 77 functional tests, six
 selected compression checks, six selected batch checks and a synthetic ZIP round
