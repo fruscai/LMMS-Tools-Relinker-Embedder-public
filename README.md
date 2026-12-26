@@ -51,9 +51,11 @@ Use Chrome, Brave or Edge. Large jobs write straight to a folder you pick. Safar
 
 ## Command line
 
+Use Node.js and npm. The test suite passed on Node.js 26.5.0 with install scripts disabled. For the desktop app, use a regular `npm ci` so Electron can install its binary.
+
 ```bash
-npm install
-npm test                                              # 45 tests
+npm ci --ignore-scripts
+npm test
 
 node tools/list-paths.js <folder|zip>                 # what roots are actually in there
 node tools/scan-cli.js <source> <old> [new]           # read-only scan
@@ -120,7 +122,7 @@ src/main/     Electron main process
 src/renderer/ Electron UI
 web/          the three standalone HTML tools
 tools/        CLI utilities
-tests/        45 tests + fixtures
+tests/        automated tests and fixtures
 docs/         format notes, testing notes, bundling notes
 ```
 
@@ -136,8 +138,18 @@ waves that no LMMS version could embed before.
 It is LMMS 1.3 only. Anything saved by it is a 1.3 project, so **for LMMS 1.2 use the embedder
 here**, which writes `srcdata` alongside `sampledata`.
 
-Historical internal development logs and decision records are not included in this public source snapshot. See [RELEASE_NOTES.md](RELEASE_NOTES.md), [LMMS format notes](docs/LMMS_FORMAT_NOTES.md), and [testing](docs/TESTING.md) for the available public documentation. The public checkout has not been independently rebuilt in this review.
+See [RELEASE_NOTES.md](RELEASE_NOTES.md), [LMMS format notes](docs/LMMS_FORMAT_NOTES.md), and [testing](docs/TESTING.md) for the available public documentation. The Node tests cover project processing. Packaging the desktop app is a separate step.
 
 ## License
 
 MIT
+
+## Contributing
+
+Use the fixtures in `tests/fixtures` for path and embedding changes. Reopen a copy of the output after moving the original sample directory. Include the input format and failing test name in a report. Keep personal library paths and licensed audio private.
+
+From the repository root, run the following check in a POSIX shell.
+
+```sh
+npm ci --ignore-scripts && npm test
+```
