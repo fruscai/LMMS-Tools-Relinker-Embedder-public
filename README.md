@@ -96,7 +96,7 @@ to 44.1 on the way in. That also brings MP3, OGG, FLAC and AIFF support along wi
 
 44100 is fixed rather than configurable, because it is LMMS's default engine rate. On a machine
 running a 48 kHz engine the embedded audio would play fast, and the target rate would have to become
-a setting. See [`DECISIONS.md`](DECISIONS.md).
+a setting.
 
 ## Safety
 
@@ -136,7 +136,7 @@ waves that no LMMS version could embed before.
 It is LMMS 1.3 only. Anything saved by it is a 1.3 project, so **for LMMS 1.2 use the embedder
 here**, which writes `srcdata` alongside `sampledata`.
 
-[`LOG.md`](LOG.md) and [`DECISIONS.md`](DECISIONS.md) have how this got built and why.
+Historical internal development logs and decision records are not included in this public source snapshot. See [RELEASE_NOTES.md](RELEASE_NOTES.md), [LMMS format notes](docs/LMMS_FORMAT_NOTES.md), and [testing](docs/TESTING.md) for the available public documentation. The public checkout has not been independently rebuilt in this review.
 
 ## License
 
