@@ -128,7 +128,7 @@ docs/         format notes, testing notes, bundling notes
 
 ## Doing this inside LMMS instead
 
-[lmms-embed-samples](https://github.com/fruscai/lmms-embed-samples) is a patch that adds embedding
+[lmms-embed-samples](https://github.com/fruscai/lmms-embed-samples-public) is a patch that adds embedding
 to LMMS itself, as a checkbox in the Save As dialog and an `lmms embedsamples <in> <out>` command.
 It covers more than these tools do: TripleOscillator user waves, and the envelope and LFO user
 waves that no LMMS version could embed before.
